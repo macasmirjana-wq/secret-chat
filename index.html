@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boje poruka</title>
+<style>
+:root{--bg:#f4f3f7;--pn:#fff;--ink:#1d1b26;--mut:#6b6877;--ac:#5b3df5;--ln:#dcd9e6;--dk:#17161d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121117;--pn:#1d1c25;--ink:#ecebf3;--mut:#9a97aa;--ac:#9a87ff;--ln:#34323f;--dk:#0b0a0f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121117;--pn:#1d1c25;--ink:#ecebf3;--mut:#9a97aa;--ac:#9a87ff;--ln:#34323f;--dk:#0b0a0f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Trebuchet MS",Verdana,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px;letter-spacing:.01em}
+p.s{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:.92rem}
+input[type=password],input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;background:var(--pn);color:var(--ink);border:1px solid var(--ln)}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.show{background:var(--dk);border-radius:10px;padding:12px;font-size:1.25rem;line-height:1.6;min-height:48px;word-break:break-word;margin-top:10px;white-space:pre-wrap}
+.show:empty{display:none}
+img.out{width:100%;margin-top:10px;display:block}
+.msg{color:var(--mut);font-size:.9rem;margin-top:8px;min-height:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.grid label{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500;font-size:.8rem;margin:0}
+.grid input[type=color]{width:100%;height:36px;border:1px solid var(--ln);border-radius:8px;padding:0;background:none}
+h2{font-size:1.05rem;margin:0 0 10px}
+.opt{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-weight:400}
+.opt input{margin-top:5px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Boje poruka</h1>
+<p class="s">Poruka se šifruje tajnom lozinkom i šalje kao jedna šarena elipsa. Ko nema lozinku, vidi samo boje.</p>
+
+<div class="pn"><label for="k">Tajna lozinka (ista kod vas oboje)</label>
+<input id="k" type="password" autocomplete="off" placeholder="npr. plava zebra 1987">
+<p class="s" style="margin:8px 0 0">Smisli bilo koju reč ili rečenicu i dogovori je sa sagovornikom uživo, ne preko chata. Ona šifruje poruku: bez nje niko ne može da je pročita. Mora da bude ukucana potpuno isto kod oba sagovornika. Nema veze sa tvojim bojama.</p></div>
+
+<div class="tabs"><button data-t="a" class="on">Pošalji</button><button data-t="b">Pročitaj</button><button data-t="c">Moje boje</button></div>
+
+<section id="a" class="pn">
+<label for="m">Poruka</label>
+<textarea id="m" placeholder="Ponedeljak u 18 časova, kod Ane"></textarea>
+<div class="show" id="pv"></div>
+<div class="row"><button id="go">Pretvori u boje</button></div>
+<div class="msg" id="ma"></div>
+<img class="out" id="im" alt="Poruka kao niz boja" hidden>
+<div id="ex" hidden>
+<div class="row"><button class="g" id="sh">Podeli sliku</button><button class="g" id="cp">Kopiraj kao emoji</button></div>
+<p class="s" style="margin-top:8px">Na telefonu možeš i dugo pritisnuti sliku pa je sačuvati. Slika šalji kao fotografiju, a ako aplikacija jako kvari boje, pošalji emoji.</p>
+</div>
+</section>
+
+<section id="b" class="pn" hidden>
+<label for="fi">Slika sa porukom</label>
+<input id="fi" type="file" accept="image/*">
+<label for="et" style="margin-top:12px">ili nalepi emoji kvadrate</label>
+<textarea id="et" placeholder="🟥🟦🟩🟨..."></textarea>
+<div class="row"><button id="rd">Pročitaj poruku</button></div>
+<div class="msg" id="mb"></div>
+<div class="show" id="res"></div>
+</section>
+
+<section id="c" class="pn" hidden>
+<h2>Kako ti vidiš boje</h2>
+<label class="opt"><input type="radio" name="md" value="slovo"> Svako slovo ima svoju boju</label>
+<label class="opt"><input type="radio" name="md" value="rec"> Cela reč ima boju početnog slova</label>
+<div class="show" id="demo" style="margin-bottom:14px"></div>
+<h2>Slova</h2><div class="grid" id="gl"></div>
+<h2 style="margin-top:16px">Brojevi</h2><div class="grid" id="gn"></div>
+<h2 style="margin-top:16px">Dani u nedelji</h2><div class="grid" id="gd"></div>
+<div class="row"><button class="g" id="rs">Nasumične boje</button></div>
+<p class="s" style="margin-top:8px">Boje se pamte samo u ovom pregledaču i ne šalju se nikome. Sagovornik vidi poruku u svojim bojama.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const L='abcčćdđefghijklmnoprsštuvzžqwxy'.split(''),N='0123456789'.split(''),D=['ponedeljak','utorak','sreda','četvrtak','petak','subota','nedelja'];
+const E=['🟥','🟧','🟨','🟩','🟦','🟪','🟫','⬛'];
+const P=['#e53935','#fb8c00','#fdd835','#43a047','#1e63e9','#8e24aa','#8d5a3b','#1b1a1a'].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+const CW=16,CH=40,GR=[158,158,158],te=new TextEncoder(),td=new TextDecoder();
+let S;
+function hex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+function fresh(){const c={};[...L,...N,...D].forEach(k=>{c[k]=hex(Math.floor(Math.random()*360),60+Math.random()*30,55+Math.random()*12)});return{c,mode:S?S.mode:'slovo'}}
+function save(){try{localStorage.setItem('bm1',JSON.stringify(S))}catch(e){}}
+try{S=JSON.parse(localStorage.getItem('bm1')||'')}catch(e){S=null}
+if(!S||!S.c){S=fresh();save()}
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sp=(t,c)=>'<span style="color:'+(c||'#ccc')+'">'+esc(t)+'</span>';
+function paint(t){let o='';for(const p of t.split(/([\p{L}\p{N}]+)/u)){
+if(!/^[\p{L}\p{N}]/u.test(p)){o+=esc(p);continue}
+const w=p.toLowerCase();
+if(D.includes(w)){o+=sp(p,S.c[w]);continue}
+o+=S.mode==='rec'?sp(p,S.c[[...w][0]]):[...p].map(ch=>sp(ch,S.c[ch.toLowerCase()])).join('')}
+return o}
+function toSyms(b){const o=[];let a=0,n=0;for(const x of b){a=(a<<8)|x;n+=8;while(n>=3){o.push((a>>(n-3))&7);n-=3;a&=(1<<n)-1}}if(n)o.push((a<<(3-n))&7);return o}
+function toBytes(s){const o=[];let a=0,n=0;for(const x of s){a=(a<<3)|x;n+=3;if(n>=8){o.push((a>>(n-8))&255);n-=8;a&=(1<<n)-1}}return new Uint8Array(o)}
+async function key(pw){const m=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('boje-poruka-v1'),iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encrypt(t,pw){const iv=crypto.getRandomValues(new Uint8Array(8));
+const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:96},await key(pw),te.encode(t)));
+const o=new Uint8Array(8+ct.length);o.set(iv);o.set(ct,8);return o}
+async function decrypt(b,pw){return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,8),tagLength:96},await key(pw),b.slice(8)))}
+function layout(sy){const o=[];let i=0;while(i<sy.length){const g=2+Math.floor(Math.random()*6);for(let j=0;j<g&&i<sy.length;j++)o.push(sy[i++]);if(i<sy.length)o.push(8)}return o}
+function draw(cs){const c=document.createElement('canvas'),W=cs.length*CW,r=CH/2;c.width=W;c.height=CH;
+const x=c.getContext('2d');x.beginPath();x.moveTo(r,0);x.lineTo(W-r,0);x.arc(W-r,r,r,-Math.PI/2,Math.PI/2);x.lineTo(r,CH);x.arc(r,r,r,Math.PI/2,Math.PI*1.5);x.closePath();x.clip();
+cs.forEach((v,i)=>{x.fillStyle='rgb('+(v===8?GR:P[v]).join(',')+')';x.fillRect(i*CW,0,CW,CH)});return c}
+function near(r,g,b){let best=8,bd=(GR[0]-r)**2+(GR[1]-g)**2+(GR[2]-b)**2;P.forEach((p,i)=>{const d=(p[0]-r)**2+(p[1]-g)**2+(p[2]-b)**2;if(d<bd){bd=d;best=i}});return best}
+async function readImg(f){const bm=await createImageBitmap(f),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);
+const cnt=Math.round(bm.width/bm.height*CH/CW),cell=bm.width/cnt,o=[],q=Math.max(1,Math.floor(Math.min(cell,bm.height)/4));
+for(let k=0;k<cnt;k++){
+const d=x.getImageData(Math.floor(k*cell+cell/2-q/2),Math.floor(bm.height/2-q/2),q,q).data;let R=0,G=0,B=0,n=d.length/4;
+for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
+const v=near(R/n,G/n,B/n);if(v<8)o.push(v)}
+return o}
+let blob=null,emo='';
+$('m').oninput=()=>{$('pv').innerHTML=paint($('m').value)};
+$('go').onclick=async()=>{const pw=$('k').value,t=$('m').value.trim();
+if(!pw)return $('ma').textContent='Prvo upiši tajnu lozinku.';
+if(!t)return $('ma').textContent='Upiši poruku.';
+$('ma').textContent='Šifrujem...';
+try{const sy=layout(toSyms(await encrypt(t,pw)));emo=sy.map(v=>v===8?'⬜':E[v]).join('');
+const c=draw(sy);$('im').src=c.toDataURL('image/png');$('im').hidden=false;$('ex').hidden=false;
+c.toBlob(b=>{blob=b});$('ma').textContent='Gotovo: '+sy.length+' kvadrata.'}catch(e){$('ma').textContent='Šifrovanje nije uspelo.'}};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(emo);$('ma').textContent='Kopirano.'}catch(e){$('ma').textContent='Kopiranje nije dozvoljeno. Dugo pritisni sliku da je sačuvaš.'}};
+$('sh').onclick=async()=>{try{const f=new File([blob],'poruka.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('ma').textContent='Deljenje nije dostupno. Dugo pritisni sliku da je sačuvaš.'}catch(e){}};
+$('rd').onclick=async()=>{const pw=$('k').value;
+if(!pw)return $('mb').textContent='Prvo upiši tajnu lozinku.';
+$('res').innerHTML='';$('mb').textContent='Čitam...';
+try{let sy;const f=$('fi').files[0];
+if(f)sy=await readImg(f);else sy=Array.from($('et').value).map(ch=>E.indexOf(ch)).filter(i=>i>=0);
+if(!sy.length)return $('mb').textContent='Dodaj sliku ili nalepi kvadrate.';
+const t=await decrypt(toBytes(sy),pw);$('res').innerHTML=paint(t);$('mb').textContent=''}
+catch(e){$('mb').textContent='Ne može da se pročita: pogrešan ključ, oštećena slika ili isečena slika.'}};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+['a','b','c'].forEach(i=>$(i).hidden=i!==b.dataset.t)});
+function demo(){$('demo').innerHTML=paint('Ponedeljak 2 maj, petak 90 minuta')}
+function build(){[['gl',L],['gn',N],['gd',D]].forEach(([id,arr])=>{$(id).innerHTML='';arr.forEach(k=>{
+const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.value=S.c[k];
+i.oninput=()=>{S.c[k]=i.value;save();demo();$('pv').innerHTML=paint($('m').value)};
+l.append(i,k);$(id).append(l)})});
+document.querySelectorAll('[name=md]').forEach(r=>{r.checked=r.value===S.mode;r.onchange=()=>{S.mode=r.value;save();demo();$('pv').innerHTML=paint($('m').value)}});
+demo()}
+$('rs').onclick=()=>{S=fresh();save();build();$('pv').innerHTML=paint($('m').value)};
+build();
+</script></body></html>
